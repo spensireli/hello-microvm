@@ -81,10 +81,11 @@ Then in the **Upload** tab choose `examples/hello-world/Dockerfile` and
 `/tmp/code.zip`. Or push the folder to a public GitHub repo and use the GitHub
 tab.
 
-Expected response:
+Once it's live, hit **Open in browser** for a styled status page (hostname,
+per-instance UUID, uptime, platform). For JSON, curl `/health`:
 
 ```json
-{ "status": "ok", "message": "hello from a Lambda MicroVM", "path": "/", ... }
+{ "status": "ok", "message": "hello from a Lambda MicroVM", "instanceId": "…", ... }
 ```
 
 ## How your app must behave inside a MicroVM
@@ -118,3 +119,7 @@ Expected response:
 | `MICROVM_INGRESS_CONNECTOR_ARN` | Ingress connector (default ALL_INGRESS) |
 | `MICROVM_EGRESS_CONNECTOR_ARN` | Egress connector (default INTERNET_EGRESS) |
 | `PORT` | Local server port (default 8787) |
+
+## License
+
+[Apache License 2.0](LICENSE) © 2026 Spencer Conklin.

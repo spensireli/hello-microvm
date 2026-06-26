@@ -18,6 +18,7 @@ export interface DeployResult {
   microvmId: string;
   endpoint: string; // host (no scheme), as returned by RunMicrovm
   url: string; // full https URL
+  proxyPath: string; // local reverse-proxy path, e.g. /proxy/<id>/ (browser-openable)
   authToken: string;
   curl: string;
   imageArn: string;

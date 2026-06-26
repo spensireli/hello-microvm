@@ -369,6 +369,120 @@ pre {
   border-color: var(--accent-2);
 }
 
+.existing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.existing-head .hint {
+  margin: 0;
+}
+
+.ghost-btn {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ghost-btn:hover {
+  border-color: var(--accent-2);
+}
+.ghost-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.vm-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  background: var(--panel-2);
+}
+.vm-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vm-id {
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vm-state {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.vm-state.running {
+  background: rgba(110, 231, 183, 0.15);
+  color: var(--accent);
+}
+.vm-state.suspended {
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--warn);
+}
+.vm-state.pending {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-2);
+}
+.vm-meta {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 6px 0 10px;
+}
+.vm-actions {
+  display: flex;
+  gap: 8px;
+}
+.mini-btn {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.mini-btn:hover {
+  border-color: var(--accent-2);
+}
+.mini-btn.primary {
+  color: #06121a;
+  font-weight: 700;
+  border: none;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+}
+.mini-btn.danger {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.open-browser {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #06121a;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+}
+
 .terminate {
   margin-top: 8px;
   background: rgba(248, 113, 113, 0.1);

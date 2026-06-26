@@ -1,7 +1,13 @@
 # hello-world MicroVM example
 
-A zero-dependency Node HTTP server that returns JSON, used to smoke-test the
-MicroVM Launcher.
+A zero-dependency Node HTTP server used to smoke-test the MicroVM Launcher. It
+serves a self-contained HTML status page (inline CSS, no external assets — so it
+renders correctly through the launcher's path-prefixed browser proxy) showing
+the MicroVM's hostname, a stable per-instance UUID, uptime, and platform info.
+`GET /health` returns the same data as JSON for curl/health checks.
+
+Set `PORT` to run it locally on another port; it defaults to 8080 (where Lambda
+routes MicroVM ingress).
 
 Two ways to use it:
 

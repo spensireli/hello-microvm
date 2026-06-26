@@ -4,6 +4,7 @@ import {
   GetMicrovmImageCommand,
   RunMicrovmCommand,
   GetMicrovmCommand,
+  ListMicrovmsCommand,
   CreateMicrovmAuthTokenCommand,
   TerminateMicrovmCommand,
 } from "@aws-sdk/client-lambda-microvms";
@@ -181,6 +182,59 @@ export async function createAuthToken(opts: {
     (typeof res.authToken === "string" ? res.authToken : undefined);
   if (!token) throw new Error("CreateMicrovmAuthToken did not return a token.");
   return token as string;
+}
+
+export interface MicrovmSummary {
+  microvmId: string;
+  state: string;
+  endpoint?: string;
+  imageArn?: string;
+  imageVersion?: string;
+  startedAt?: string;
+}
+
+/** Lists every MicroVM in the account/region (paginated). */
+export async function listMicrovms(opts: {
+  region: string;
+}): Promise<MicrovmSummary[]> {
+  const c = client(opts.region);
+  const out: MicrovmSummary[] = [];
+  let nextToken: string | undefined;
+  do {
+    const res = await c.send(
+      new ListMicrovmsCommand({ nextToken, maxResults: 50 }),
+    );
+    for (const it of res.items ?? []) {
+      if (!it.microvmId) continue;
+      out.push({
+        microvmId: it.microvmId,
+        state: it.state ?? "UNKNOWN",
+        imageArn: it.imageArn,
+        imageVersion: it.imageVersion,
+        startedAt: it.startedAt?.toISOString(),
+      });
+    }
+    nextToken = res.nextToken;
+  } while (nextToken);
+  return out;
+}
+
+/** Fetches a single MicroVM including its endpoint. */
+export async function getMicrovmDetails(opts: {
+  region: string;
+  microvmId: string;
+}): Promise<MicrovmSummary> {
+  const res = await client(opts.region).send(
+    new GetMicrovmCommand({ microvmIdentifier: opts.microvmId }),
+  );
+  return {
+    microvmId: res.microvmId ?? opts.microvmId,
+    state: res.state ?? "UNKNOWN",
+    endpoint: res.endpoint,
+    imageArn: res.imageArn,
+    imageVersion: res.imageVersion,
+    startedAt: res.startedAt?.toISOString(),
+  };
 }
 
 export async function terminateMicrovm(opts: {

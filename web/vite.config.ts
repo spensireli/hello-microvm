@@ -10,6 +10,11 @@ export default defineConfig({
         target: "http://localhost:8787",
         changeOrigin: true,
       },
+      // Reverse proxy to running MicroVMs (auth header injected server-side).
+      "/proxy": {
+        target: "http://localhost:8787",
+        changeOrigin: true,
+      },
     },
   },
 });

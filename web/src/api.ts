@@ -24,6 +24,7 @@ export interface DeployResult {
   microvmId: string;
   endpoint: string;
   url: string;
+  proxyPath: string;
   authToken: string;
   curl: string;
   imageArn: string;
@@ -91,6 +92,43 @@ export function subscribeJob(
   es.addEventListener("close", () => es.close());
   es.onerror = () => es.close();
   return () => es.close();
+}
+
+export interface ExistingMicrovm {
+  microvmId: string;
+  state: string;
+  endpoint?: string;
+  url?: string;
+  proxyPath: string;
+  imageArn?: string;
+  imageVersion?: string;
+  startedAt?: string;
+}
+
+export async function listMicrovms(): Promise<{
+  region: string;
+  microvms: ExistingMicrovm[];
+}> {
+  const res = await fetch("/api/microvms");
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? "Failed to list MicroVMs");
+  return data;
+}
+
+export interface TokenResult {
+  microvmId: string;
+  url: string;
+  proxyPath: string;
+  authToken: string;
+  curl: string;
+  expiresInMinutes: number;
+}
+
+export async function getMicrovmToken(microvmId: string): Promise<TokenResult> {
+  const res = await fetch(`/api/microvms/${microvmId}/token`, { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? "Failed to mint token");
+  return data;
 }
 
 export async function terminateMicrovm(microvmId: string): Promise<void> {

@@ -14,6 +14,7 @@ import {
   type IdlePolicy,
 } from "./aws/microvm.js";
 import { assertDeployable, type DeployConfig } from "./config.js";
+import { registerMicrovm } from "./registry.js";
 
 export interface DeployRequest {
   name: string;
@@ -119,6 +120,13 @@ export async function runDeploy(
     });
     jobs.step(jobId, "token", "done");
 
+    // Register so the local reverse proxy can reach this MicroVM from a browser.
+    registerMicrovm({
+      microvmId: running.microvmId,
+      endpoint: running.endpoint,
+      region: cfg.region,
+    });
+
     const url = running.endpoint.startsWith("http")
       ? running.endpoint
       : `https://${running.endpoint}`;
@@ -128,6 +136,7 @@ export async function runDeploy(
       microvmId: running.microvmId,
       endpoint: running.endpoint,
       url,
+      proxyPath: `/proxy/${running.microvmId}/`,
       authToken: token,
       curl,
       imageArn: image.imageArn,

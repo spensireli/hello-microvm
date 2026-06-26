@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type DeployConfig,
+  type ExistingMicrovm,
   type Job,
   type JobStep,
+  type TokenResult,
   fetchConfig,
+  getMicrovmToken,
+  listMicrovms,
   startDeploy,
   subscribeJob,
   terminateMicrovm,
@@ -32,6 +36,128 @@ function CopyButton({ value }: { value: string }) {
     >
       {copied ? "Copied" : "Copy"}
     </button>
+  );
+}
+
+function StateBadge({ state }: { state: string }) {
+  const cls =
+    state === "RUNNING"
+      ? "vm-state running"
+      : state === "SUSPENDED" || state === "SUSPENDING"
+        ? "vm-state suspended"
+        : "vm-state pending";
+  return <span className={cls}>{state}</span>;
+}
+
+function ExistingMicrovms() {
+  const [items, setItems] = useState<ExistingMicrovm[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(true);
+  const [tokens, setTokens] = useState<Record<string, TokenResult>>({});
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await listMicrovms();
+      setItems(data.microvms);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function getCurl(id: string) {
+    try {
+      const t = await getMicrovmToken(id);
+      setTokens((p) => ({ ...p, [id]: t }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function term(id: string) {
+    try {
+      await terminateMicrovm(id);
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  return (
+    <section className="panel">
+      <button className="panel-toggle" onClick={() => setOpen((o) => !o)}>
+        <span>Existing MicroVMs</span>
+        <span className="badge ok">{items ? items.length : "—"}</span>
+        <span className="chev">{open ? "▾" : "▸"}</span>
+      </button>
+      {open && (
+        <>
+          <div className="existing-head">
+            <span className="hint">
+              Live MicroVMs in your account — reconnect after a restart.
+            </span>
+            <button className="ghost-btn" onClick={refresh} disabled={loading}>
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+          </div>
+          {error && <p className="error-box">{error}</p>}
+          {items && items.length === 0 && (
+            <p className="hint">No active MicroVMs found in this region.</p>
+          )}
+          {items?.map((vm) => (
+            <div key={vm.microvmId} className="vm-row">
+              <div className="vm-main">
+                <code className="vm-id">{vm.microvmId}</code>
+                <StateBadge state={vm.state} />
+              </div>
+              <div className="vm-meta">
+                {vm.imageArn?.split(":").pop()}
+                {vm.startedAt
+                  ? ` · started ${new Date(vm.startedAt).toLocaleString()}`
+                  : ""}
+              </div>
+              <div className="vm-actions">
+                <a
+                  className="mini-btn primary"
+                  href={vm.proxyPath}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open ↗
+                </a>
+                <button className="mini-btn" onClick={() => getCurl(vm.microvmId)}>
+                  Get curl
+                </button>
+                <button
+                  className="mini-btn danger"
+                  onClick={() => term(vm.microvmId)}
+                >
+                  Terminate
+                </button>
+              </div>
+              {tokens[vm.microvmId] && (
+                <div className="result-block">
+                  <label>
+                    curl (token expires in{" "}
+                    {tokens[vm.microvmId].expiresInMinutes} min)
+                  </label>
+                  <pre>{tokens[vm.microvmId].curl}</pre>
+                  <CopyButton value={tokens[vm.microvmId].curl} />
+                </div>
+              )}
+            </div>
+          ))}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -294,6 +420,8 @@ export function App() {
         {error && <p className="error-box">{error}</p>}
       </section>
 
+      <ExistingMicrovms />
+
       {job && (
         <section className="panel">
           <div className="steps">
@@ -324,6 +452,19 @@ export function App() {
           {job.result && (
             <div className="result">
               <h2>MicroVM is live 🎉</h2>
+              <a
+                className="open-browser"
+                href={job.result.proxyPath}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open in browser ↗
+              </a>
+              <p className="hint">
+                Opens through the local proxy, which injects the auth header for
+                you. Apps that load assets from absolute paths (e.g. <code>/app.js</code>)
+                may need the GitHub/Upload app to use relative paths.
+              </p>
               <div className="result-row">
                 <label>Endpoint</label>
                 <code>{job.result.url}</code>
