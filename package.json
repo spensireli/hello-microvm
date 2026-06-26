@@ -1,0 +1,21 @@
+{
+  "name": "hello-microvm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local web tool to package code into AWS Lambda MicroVM images and launch MicroVMs.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm -w server run dev",
+    "dev:web": "npm -w web run dev",
+    "build": "npm -w server run build && npm -w web run build",
+    "typecheck": "npm -w server run typecheck && npm -w web run typecheck",
+    "setup:aws": "bash scripts/setup-aws.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
